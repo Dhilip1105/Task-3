@@ -1,0 +1,766 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Smart Task Manager</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5fa;
+            color: #111827;
+        }
+
+        header {
+            background: #111827;
+            color: white;
+            padding: 25px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #a78bfa;
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .infra-status {
+            color: #86efac;
+            font-size: 13px;
+            background: #14532d;
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        main {
+            max-width: 1150px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            font-size: 32px;
+        }
+
+        .welcome p {
+            color: #64748b;
+            margin-top: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            border-radius: 14px;
+        }
+
+        .stat-card p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .stat-card h2 {
+            margin-top: 15px;
+            font-size: 35px;
+            color: #7c3aed;
+        }
+
+        .stat-card.completed h2 {
+            color: #16a34a;
+        }
+
+        .stat-card.pending h2 {
+            color: #d97706;
+        }
+
+        .stat-card.high h2 {
+            color: #dc2626;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .panel h2 {
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .task-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+            color: #111827;
+            font-size: 14px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-weight: bold;
+        }
+
+        .primary-btn {
+            background: #7c3aed;
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: #6d28d9;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .progress-track {
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #16a34a;
+            width: 0;
+            transition: width 0.3s;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .filters input {
+            flex: 2;
+            min-width: 150px;
+        }
+
+        .filters select {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .task {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .task:last-child {
+            border-bottom: none;
+        }
+
+        .task input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #7c3aed;
+            cursor: pointer;
+        }
+
+        .task-info {
+            flex: 1;
+            overflow-wrap: anywhere;
+        }
+
+        .task-info h3 {
+            font-size: 16px;
+            margin-bottom: 7px;
+        }
+
+        .task-info p {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .task.done h3 {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+
+        .priority {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .priority.high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .priority.medium {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .priority.low {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .edit-btn {
+            background: #ede9fe;
+            color: #7c3aed;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .empty {
+            padding: 40px;
+            color: #64748b;
+            text-align: center;
+        }
+
+        .infrastructure {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .infra-card {
+            background: #f5f3ff;
+            border-radius: 10px;
+            padding: 20px;
+            line-height: 1.7;
+        }
+
+        .infra-card strong {
+            color: #7c3aed;
+        }
+
+        .infra-card p {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        footer {
+            background: #111827;
+            color: #cbd5e1;
+            text-align: center;
+            padding: 30px;
+            line-height: 1.9;
+            font-size: 14px;
+        }
+
+        #message {
+            color: #15803d;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 750px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .task-form {
+                grid-template-columns: 1fr;
+            }
+
+            .infrastructure {
+                grid-template-columns: 1fr;
+            }
+
+            .task {
+                flex-wrap: wrap;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <div class="logo">☑ Task<span>Flow</span></div>
+        <p>Organize. Prioritize. Complete.</p>
+    </div>
+
+    <div class="infra-status">
+        ● Web Server Running
+    </div>
+</header>
+
+<main>
+
+    <div class="welcome">
+        <h1>My Workspace</h1>
+        <p>Manage your daily tasks and track your productivity.</p>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Tasks</p>
+            <h2 id="total">0</h2>
+        </div>
+
+        <div class="stat-card completed">
+            <p>Completed</p>
+            <h2 id="completed">0</h2>
+        </div>
+
+        <div class="stat-card pending">
+            <p>Pending</p>
+            <h2 id="pending">0</h2>
+        </div>
+
+        <div class="stat-card high">
+            <p>High Priority Pending</p>
+            <h2 id="high">0</h2>
+        </div>
+
+    </div>
+
+    <section class="panel">
+
+        <h2 id="form-title">Create New Task</h2>
+
+        <form class="task-form" id="task-form">
+
+            <input
+                type="text"
+                id="task-name"
+                placeholder="Enter task name..."
+                maxlength="150"
+                aria-label="Task name"
+                required
+            >
+
+            <select id="priority" aria-label="Priority">
+                <option value="Low">Low Priority</option>
+                <option value="Medium" selected>Medium Priority</option>
+                <option value="High">High Priority</option>
+            </select>
+
+            <input
+                type="date"
+                id="due-date"
+                aria-label="Due date"
+            >
+
+            <button
+                class="primary-btn"
+                id="submit-btn"
+                type="submit"
+            >
+                + Add Task
+            </button>
+
+            <button id="cancel-edit" type="button" hidden>
+                Cancel Edit
+            </button>
+
+        </form>
+
+        <p id="message" role="status"></p>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="progress-header">
+            <strong>Completion Progress</strong>
+            <strong id="progress-text">0%</strong>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>My Tasks</h2>
+
+        <div class="filters">
+
+            <input
+                type="search"
+                id="search"
+                placeholder="Search tasks..."
+                aria-label="Search tasks"
+            >
+
+            <select id="status-filter" aria-label="Filter by status">
+                <option value="All">All Tasks</option>
+                <option value="Pending">Pending</option>
+                <option value="Completed">Completed</option>
+            </select>
+
+            <select id="priority-filter" aria-label="Filter by priority">
+                <option value="All">All Priorities</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+            </select>
+
+        </div>
+
+        <div id="task-list"></div>
+
+    </section>
+
+</main>
+
+<footer>
+    <strong>TaskFlow – Smart Task Manager</strong>
+    <p>Developed by Dhilip C</p>
+    <p>Elevate Labs | DevOps Internship Task 3</p>
+    <p>Terraform • Docker • Nginx • Infrastructure as Code</p>
+</footer>
+
+<script>
+
+    const storageKey = "taskflow-tasks";
+
+    let tasks = [];
+    let editingId = null;
+
+    const get = id => document.getElementById(id);
+
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(storageKey) || "[]"
+        );
+
+        tasks = Array.isArray(saved) ? saved : [];
+    } catch {
+        tasks = [];
+    }
+
+    function saveTasks() {
+        try {
+            localStorage.setItem(
+                storageKey,
+                JSON.stringify(tasks)
+            );
+            return true;
+        } catch {
+            get("message").textContent =
+                "Unable to save tasks in browser storage.";
+            return false;
+        }
+    }
+
+    function updateStats() {
+
+        const completed = tasks.filter(t => t.done).length;
+
+        const pending = tasks.length - completed;
+
+        const high = tasks.filter(
+            t => t.priority === "High" && !t.done
+        ).length;
+
+        const progress = tasks.length
+            ? Math.round(completed / tasks.length * 100)
+            : 0;
+
+        get("total").textContent = tasks.length;
+        get("completed").textContent = completed;
+        get("pending").textContent = pending;
+        get("high").textContent = high;
+
+        get("progress-text").textContent = progress + "%";
+
+        get("progress-bar").style.width = progress + "%";
+    }
+
+    function renderTasks() {
+
+        const search = get("search").value.toLowerCase();
+
+        const status = get("status-filter").value;
+
+        const priority = get("priority-filter").value;
+
+        const filtered = tasks.filter(task => {
+
+            const searchMatch =
+                task.name.toLowerCase().includes(search);
+
+            const statusMatch =
+                status === "All" ||
+                (status === "Completed" && task.done) ||
+                (status === "Pending" && !task.done);
+
+            const priorityMatch =
+                priority === "All" ||
+                task.priority === priority;
+
+            return searchMatch &&
+                statusMatch &&
+                priorityMatch;
+        });
+
+        const list = get("task-list");
+
+        list.replaceChildren();
+
+        if (!filtered.length) {
+            const empty = document.createElement("p");
+            empty.className = "empty";
+            empty.textContent = "No tasks found.";
+            list.appendChild(empty);
+        }
+
+        filtered.forEach(task => {
+
+            const row = document.createElement("div");
+
+            row.className = task.done
+                ? "task done"
+                : "task";
+
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+            checkbox.checked = task.done;
+            checkbox.setAttribute(
+                "aria-label",
+                "Complete " + task.name
+            );
+
+            checkbox.onchange = () => {
+                task.done = checkbox.checked;
+                saveTasks();
+                renderTasks();
+            };
+
+            const info = document.createElement("div");
+
+            info.className = "task-info";
+
+            const name = document.createElement("h3");
+
+            name.textContent = task.name;
+
+            const date = document.createElement("p");
+
+            date.textContent = task.dueDate
+                ? "Due: " + task.dueDate
+                : "No due date";
+
+            info.append(name, date);
+
+            const priorityLabel =
+                document.createElement("span");
+
+            priorityLabel.className =
+                "priority " + task.priority.toLowerCase();
+
+            priorityLabel.textContent = task.priority;
+
+            const edit = document.createElement("button");
+
+            edit.className = "edit-btn";
+            edit.textContent = "Edit";
+            edit.onclick = () => editTask(task.id);
+
+            const remove = document.createElement("button");
+
+            remove.className = "delete-btn";
+            remove.textContent = "Delete";
+            remove.onclick = () => deleteTask(task.id);
+
+            row.append(
+                checkbox,
+                info,
+                priorityLabel,
+                edit,
+                remove
+            );
+
+            list.appendChild(row);
+
+        });
+
+        updateStats();
+    }
+
+    get("task-form").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const name = get("task-name").value.trim();
+
+        const priority = get("priority").value;
+
+        const dueDate = get("due-date").value;
+
+        if (!name) return;
+
+        const isEditing = editingId !== null;
+
+        if (isEditing) {
+
+            tasks = tasks.map(task =>
+                task.id === editingId
+                    ? { ...task, name, priority, dueDate }
+                    : task
+            );
+
+        } else {
+
+            tasks.push({
+                id: crypto.randomUUID(),
+                name,
+                priority,
+                dueDate,
+                done: false
+            });
+        }
+
+        const saved = saveTasks();
+
+        if (saved) {
+            get("message").textContent = isEditing
+                ? "Task updated successfully!"
+                : "Task created successfully!";
+        }
+
+        resetForm();
+        renderTasks();
+    });
+
+    function resetForm() {
+
+        editingId = null;
+
+        get("task-form").reset();
+
+        get("priority").value = "Medium";
+
+        get("form-title").textContent = "Create New Task";
+
+        get("submit-btn").textContent = "+ Add Task";
+
+        get("cancel-edit").hidden = true;
+    }
+
+    function editTask(id) {
+
+        const task = tasks.find(t => t.id === id);
+
+        if (!task) return;
+
+        editingId = id;
+
+        get("task-name").value = task.name;
+
+        get("priority").value = task.priority;
+
+        get("due-date").value = task.dueDate;
+
+        get("form-title").textContent = "Edit Task";
+
+        get("submit-btn").textContent = "Update Task";
+
+        get("cancel-edit").hidden = false;
+
+        get("task-name").focus();
+    }
+
+    function deleteTask(id) {
+
+        if (!confirm("Delete this task?")) return;
+
+        tasks = tasks.filter(task => task.id !== id);
+
+        if (editingId === id) {
+            resetForm();
+        }
+
+        if (saveTasks()) {
+            get("message").textContent =
+                "Task deleted successfully!";
+        }
+
+        renderTasks();
+    }
+
+    get("cancel-edit").addEventListener("click", resetForm);
+
+    get("search").addEventListener("input", renderTasks);
+
+    get("status-filter").addEventListener(
+        "change",
+        renderTasks
+    );
+
+    get("priority-filter").addEventListener(
+        "change",
+        renderTasks
+    );
+
+    renderTasks();
+
+</script>
+
+</body>
+</html>
